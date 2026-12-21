@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a2a25">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="DINO.IO - eat, grow and evolve your dinosaur in a big prehistoric arena.">
+  <title>DINO.IO</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="DINO.IO game board"></canvas>
+    <div id="vignette"></div>
+    <div id="hurt"></div>
+    <div id="touch"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <section id="stats" class="panel" aria-label="Your dinosaur">
+        <header>
+          <span id="pName" class="pname">You</span>
+          <span class="lv">Lv <b id="pLevel">1</b></span>
+        </header>
+        <p id="pEvo" class="evo">Hatchling</p>
+        <div class="bar xp"><i id="xpFill"></i><span id="xpText">0 / 30 XP</span></div>
+        <div class="bar hp" id="hpBar"><i id="hpFill"></i><span id="hpText">100</span></div>
+        <div class="bar st" id="stBar"><i id="stFill"></i><span>Stamina</span></div>
+        <dl class="chips">
+          <div><dt>Score</dt><dd id="sScore">0</dd></div>
+          <div><dt>Kills</dt><dd id="sKills">0</dd></div>
+          <div><dt>Rank</dt><dd id="sRank">1</dd></div>
+          <div><dt>Size</dt><dd id="sSize">1.0x</dd></div>
+          <div><dt>Speed</dt><dd id="sSpeed">250</dd></div>
+          <div><dt>Time</dt><dd id="sTime">0:00</dd></div>
+        </dl>
+        <p id="nextEvo" class="next">Evolves at Lv 4</p>
+      </section>
+
+      <section id="board" class="panel" aria-label="Leaderboard">
+        <h2>Leaderboard</h2>
+        <ol id="boardList"></ol>
+      </section>
+
+      <canvas id="minimap" width="240" height="240" aria-label="Minimap"></canvas>
+
+      <div id="feed" aria-live="polite"></div>
+
+      <div id="banner" aria-live="assertive">
+        <strong id="bannerTitle"></strong>
+        <span id="bannerSub"></span>
+      </div>
+
+      <div id="hudButtons">
+        <button id="pauseBtn" class="round" type="button" aria-label="Pause game">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+        </button>
+        <button id="muteBtn" class="round" type="button" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+      <button id="dashBtn" type="button" aria-label="Dash">Dash</button>
+      <div id="hint"></div>
+    </div>
+
+    <!-- Main menu -->
+    <main id="menu" class="screen">
+      <div class="card scroll-ok">
+        <h1 class="logo">DINO.IO</h1>
+        <p class="tagline">Eat, grow, evolve. Be the biggest dino on the map.</p>
+
+        <div class="field">
+          <label for="nameInput">Your name</label>
+          <input id="nameInput" type="text" maxlength="14" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dino name">
+        </div>
+        <div class="field">
+          <span id="colorLabel" class="label">Your color</span>
+          <div id="swatches" role="radiogroup" aria-labelledby="colorLabel"></div>
+        </div>
+
+        <button id="playBtn" class="btn primary" type="button">Play</button>
+
+        <ol id="evoStrip" class="evo-strip" aria-label="Evolution stages"></ol>
+
+        <div class="how">
+          <div>
+            <h2>Keyboard</h2>
+            <p>WASD or arrow keys to move. Hold Space to dash. P pauses.</p>
+          </div>
+          <div>
+            <h2>Touch</h2>
+            <p>Drag on the left side to move. Hold the Dash button to sprint.</p>
+          </div>
+        </div>
+        <p class="rules">Bigger dinos bite smaller ones. Eat berries, meat and golden eggs to level up.</p>
+        <p class="best">Best score <b id="bestScore">0</b></p>
+      </div>
+    </main>
+
+    <!-- Pause -->
+    <div id="pause" class="screen dim hidden">
+      <div class="card small scroll-ok">
+        <h2>Paused</h2>
+        <div class="actions stack">
+          <button id="resumeBtn" class="btn primary" type="button">Resume</button>
+          <button id="pauseRestartBtn" class="btn secondary" type="button">Restart</button>
+          <button id="pauseMenuBtn" class="btn ghost" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div id="over" class="screen dim hidden">
+      <div class="card small scroll-ok">
+        <h2 id="overTitle">You were eaten</h2>
+        <p id="overBy" class="by">by Rexy</p>
+        <p id="newBest" class="badge hidden">New best score</p>
+        <dl class="results">
+          <div><dt>Score</dt><dd id="oScore">0</dd></div>
+          <div><dt>Level</dt><dd id="oLevel">1</dd></div>
+          <div><dt>Kills</dt><dd id="oKills">0</dd></div>
+          <div><dt>Survived</dt><dd id="oTime">0:00</dd></div>
+        </dl>
+        <div class="actions stack">
+          <button id="restartBtn" class="btn primary" type="button">Restart</button>
+          <button id="menuBtn" class="btn ghost" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
